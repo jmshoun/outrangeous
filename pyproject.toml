@@ -1,0 +1,17 @@
+[project]
+name = "outrangeous"
+version = "0.1.0"
+description = "CRUD API"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.138.0",
+    "uvicorn[standard]>=0.49.0",
+]
+
+[project.scripts]
+outrangeous = "outrangeous.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
