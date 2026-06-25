@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outrangeous</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1419;
+      color: #e7ecf3;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 720px;
+    }
+
+    aside {
+      width: 260px;
+      background: #1a2332;
+      border-left: 1px solid #2a3544;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #8b9cb3;
+      margin: 0 0 2rem;
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #c5d0e0;
+    }
+
+    .card {
+      background: #1a2332;
+      border: 1px solid #2a3544;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.85rem;
+      color: #8b9cb3;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 1rem;
+      border: 1px solid #2a3544;
+      border-radius: 6px;
+      background: #0f1419;
+      color: #e7ecf3;
+      font-size: 1rem;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 0.5rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 0.6rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      background: #3b82f6;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #2563eb; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .error {
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .success {
+      color: #4ade80;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      margin-bottom: 1.25rem;
+    }
+
+    .questioner {
+      color: #8b9cb3;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .range-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .player-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .player-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #2a3544;
+      font-size: 0.95rem;
+    }
+
+    .player-list li:last-child { border-bottom: none; }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge-yes { background: #14532d; color: #4ade80; }
+    .badge-no { background: #3b1c1c; color: #f87171; }
+
+    .scores-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .scores-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.25rem;
+      font-size: 0.95rem;
+    }
+
+    .scores-list li.highlight {
+      background: #1e3a5f;
+      font-weight: 600;
+    }
+
+    .summary-answer {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #2a3544;
+    }
+
+    .summary-answer:last-child { border-bottom: none; }
+
+    .summary-meta {
+      font-size: 0.85rem;
+      color: #8b9cb3;
+      margin-top: 0.25rem;
+    }
+
+    .true-answer {
+      background: #1e293b;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay .card {
+      width: 100%;
+      max-width: 400px;
+      margin: 1rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: #2a3544;
+      color: #8b9cb3;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .waiting {
+      color: #8b9cb3;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>Join the game</h2>
+      <p style="color:#8b9cb3; margin:0 0 1rem; font-size:0.9rem;">Enter your name to play. No password needed.</p>
+      <form id="login-form">
+        <label for="login-name">Your name</label>
+        <input type="text" id="login-name" required autocomplete="off" placeholder="e.g. Alex">
+        <button type="submit">Join</button>
+        <div id="login-error" class="error"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="layout">
+    <main>
+      <h1>Outrangeous</h1>
+      <p class="subtitle">Playing as <strong id="player-display"></strong></p>
+      <div id="game-content"></div>
+    </main>
+    <aside>
+      <h2>Scores</h2>
+      <ul id="scores-list" class="scores-list"></ul>
+    </aside>
+  </div>
+
+  <script>
+    const COOKIE_NAME = "outrangeous_player";
+    const POLL_INTERVAL_MS = 5000;
+
+    let playerName = null;
+
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    function setCookie(name, value) {
+      const maxAge = 60 * 60 * 24 * 365;
+      document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=" + maxAge + "; SameSite=Lax";
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json", ...options.headers },
+        ...options,
+      });
+      let body = null;
+      const text = await res.text();
+      if (text) {
+        try { body = JSON.parse(text); } catch { body = text; }
+      }
+      if (!res.ok) {
+        const detail = body?.detail ?? (typeof body === "string" ? body : res.statusText);
+        throw new Error(detail);
+      }
+      return body;
+    }
+
+    function showLogin() {
+      document.getElementById("login-overlay").classList.remove("hidden");
+    }
+
+    function hideLogin() {
+      document.getElementById("login-overlay").classList.add("hidden");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("login-name").value.trim();
+      const errorEl = document.getElementById("login-error");
+      errorEl.textContent = "";
+      if (!name) return;
+
+      try {
+        await api("/new-player", { method: "POST", body: JSON.stringify({ name }) });
+        setCookie(COOKIE_NAME, name);
+        playerName = name;
+        hideLogin();
+        document.getElementById("player-display").textContent = playerName;
+        poll();
+      } catch (err) {
+        errorEl.textContent = err.message;
+      }
+    });
+
+    async function fetchScores() {
+      try {
+        const scores = await api("/scores");
+        scores.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+        const list = document.getElementById("scores-list");
+        list.innerHTML = scores.map((s) =>
+          `<li class="${s.name === playerName ? "highlight" : ""}">
+            <span>${escapeHtml(s.name)}</span>
+            <span>${s.score}</span>
+          </li>`
+        ).join("");
+      } catch {
+        document.getElementById("scores-list").innerHTML =
+          '<li class="waiting">Unable to load scores</li>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderInitializing() {
+      return `
+        <span class="status-pill">Initializing</span>
+        <div class="card">
+          <h2>Submit a question</h2>
+          <p style="color:#8b9cb3; margin:0 0 1rem; font-size:0.9rem;">
+            Pose a question with a numeric answer. Other players will guess a range.
+          </p>
+          <form id="question-form">
+            <label for="question-text">Question</label>
+            <input type="text" id="question-text" required placeholder="How many stars are in the Milky Way?">
+            <label for="question-answer">Correct answer</label>
+            <input type="number" id="question-answer" required step="any">
+            <div class="checkbox-row">
+              <input type="checkbox" id="question-log-scale">
+              <label for="question-log-scale" style="margin:0;">Use logarithmic scale for scoring</label>
+            </div>
+            <button type="submit">Submit question</button>
+            <div id="question-message"></div>
+          </form>
+        </div>`;
+    }
+
+    function renderAnswerForm(question) {
+      return `
+        <span class="status-pill">Active round</span>
+        <div class="card">
+          <div class="questioner">Asked by ${escapeHtml(question.name)}</div>
+          <div class="question-text">${escapeHtml(question.question)}</div>
+          <h2>Your answer</h2>
+          <p style="color:#8b9cb3; margin:0 0 1rem; font-size:0.9rem;">
+            Submit a low and high estimate. Your range must contain the true answer to score.
+          </p>
+          <form id="answer-form">
+            <div class="range-inputs">
+              <div>
+                <label for="answer-low">Low</label>
+                <input type="number" id="answer-low" required step="any">
+              </div>
+              <div>
+                <label for="answer-high">High</label>
+                <input type="number" id="answer-high" required step="any">
+              </div>
+            </div>
+            <button type="submit">Submit answer</button>
+            <div id="answer-message"></div>
+          </form>
+        </div>`;
+    }
+
+    function renderTally(tally, question) {
+      const others = tally.filter((t) => t.name !== playerName);
+      const rows = others.length
+        ? others.map((t) => `
+            <li>
+              <span>${escapeHtml(t.name)}</span>
+              <span class="badge ${t.responded ? "badge-yes" : "badge-no"}">
+                ${t.responded ? "Responded" : "Waiting"}
+              </span>
+            </li>`).join("")
+        : '<li class="waiting">No other players yet</li>';
+
+      const isQuestioner = playerName === question.name;
+      const roleNote = isQuestioner
+        ? "You asked this question. Waiting for other players to respond."
+        : "You have submitted your answer.";
+
+      const questionBlock = isQuestioner
+        ? `<div class="question-text">${escapeHtml(question.question)}</div>`
+        : "";
+
+      return `
+        <span class="status-pill">Active round</span>
+        <div class="card">
+          ${isQuestioner ? "" : `<div class="questioner">Asked by ${escapeHtml(question.name)}</div>`}
+          <p style="margin:0 0 1rem; color:#8b9cb3; font-size:0.9rem;">${roleNote}</p>
+          ${questionBlock}
+          <h2>Other players</h2>
+          <ul class="player-list">${rows}</ul>
+        </div>`;
+    }
+
+    function renderSummary(summary) {
+      const q = summary.question;
+      const answers = summary.answers ?? [];
+      const answerRows = answers.map((a) => `
+        <div class="summary-answer">
+          <strong>${escapeHtml(a.name)}</strong>:
+          ${a.low} – ${a.high}
+          <div class="summary-meta">
+            ${a.correct ? "✓ Correct range" : "✗ Missed"}
+            ${a.score != null ? ` · +${a.score} pts` : ""}
+            · width: ${formatWidth(a.width)}
+          </div>
+        </div>`).join("");
+
+      return `
+        <span class="status-pill">Round summary</span>
+        <div class="card">
+          <div class="questioner">Asked by ${escapeHtml(q.name)}</div>
+          <div class="question-text">${escapeHtml(q.question)}</div>
+          <div class="true-answer">
+            <strong>True answer:</strong> ${q.answer}
+            ${q.logScale ? " (log scale)" : ""}
+          </div>
+          <h2>Responses</h2>
+          ${answerRows || '<p class="waiting">No responses</p>'}
+        </div>`;
+    }
+
+    function formatWidth(w) {
+      if (w == null) return "—";
+      return Number.isInteger(w) ? w : w.toFixed(4);
+    }
+
+    function bindQuestionForm() {
+      const form = document.getElementById("question-form");
+      if (!form) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("question-message");
+        msg.className = "";
+        msg.textContent = "";
+        try {
+          await api("/new-question", {
+            method: "POST",
+            body: JSON.stringify({
+              name: playerName,
+              question: document.getElementById("question-text").value.trim(),
+              answer: parseFloat(document.getElementById("question-answer").value),
+              logScale: document.getElementById("question-log-scale").checked,
+            }),
+          });
+          msg.className = "success";
+          msg.textContent = "Question submitted!";
+          form.reset();
+        } catch (err) {
+          msg.className = "error";
+          msg.textContent = err.message;
+        }
+      });
+    }
+
+    function bindAnswerForm() {
+      const form = document.getElementById("answer-form");
+      if (!form) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("answer-message");
+        msg.className = "";
+        msg.textContent = "";
+        try {
+          await api("/submit-answer", {
+            method: "POST",
+            body: JSON.stringify({
+              name: playerName,
+              low: parseFloat(document.getElementById("answer-low").value),
+              high: parseFloat(document.getElementById("answer-high").value),
+            }),
+          });
+          msg.className = "success";
+          msg.textContent = "Answer submitted!";
+          setTimeout(poll, 500);
+        } catch (err) {
+          msg.className = "error";
+          msg.textContent = err.message;
+        }
+      });
+    }
+
+    let lastRendered = null;
+
+    async function poll() {
+      await fetchScores();
+
+      try {
+        const status = await api("/round-status");
+        const container = document.getElementById("game-content");
+        let html = "";
+        let renderKey = "";
+
+        if (status === "initializing") {
+          html = renderInitializing();
+          renderKey = "init";
+        } else if (status === "active") {
+          const [question, tally] = await Promise.all([
+            api("/current-question"),
+            api("/response-tally"),
+          ]);
+          const me = tally.find((t) => t.name === playerName);
+          const isQuestioner = question.name === playerName;
+          const hasAnswered = me?.responded ?? false;
+
+          if (!isQuestioner && !hasAnswered) {
+            html = renderAnswerForm(question);
+            renderKey = "answer:" + question.question;
+          } else {
+            html = renderTally(tally, question);
+            renderKey = "tally:" + tally.map((t) => t.name + t.responded).join(",");
+          }
+        } else if (typeof status === "object" && status.question) {
+          html = renderSummary(status);
+          renderKey = "summary";
+        } else {
+          html = '<div class="card"><p class="waiting">Unknown game state</p></div>';
+          renderKey = "unknown";
+        }
+
+        if (renderKey !== lastRendered) {
+          container.innerHTML = html;
+          lastRendered = renderKey;
+          bindQuestionForm();
+          bindAnswerForm();
+        }
+      } catch (err) {
+        document.getElementById("game-content").innerHTML =
+          `<div class="card"><p class="error">${escapeHtml(err.message)}</p></div>`;
+        lastRendered = null;
+      }
+    }
+
+    function init() {
+      playerName = getCookie(COOKIE_NAME);
+      if (!playerName) {
+        showLogin();
+        return;
+      }
+      hideLogin();
+      document.getElementById("player-display").textContent = playerName;
+      poll();
+      setInterval(poll, POLL_INTERVAL_MS);
+    }
+
+    init();
+  </script>
+</body>
+</html>
